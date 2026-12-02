@@ -7,6 +7,8 @@ import {
   getProductStatus
 } from "./data.js";
 import { filterAndSortProducts } from "./filters.js";
+import { mountCatalogEnhancements } from "../src/legacy/CatalogEnhancements.jsx";
+import { mountGiftExtras, mountFulfillment, mountOrderSuccess } from "../src/legacy/OrderEnhancements.jsx";
 import { initOrderValidation } from "./form.js";
 import {
   renderCart,
@@ -287,6 +289,7 @@ function initMotion() {
 function addProduct(id) {
   const product = getProduct(id);
   if (!product) return;
+  if (!product.available) { showToast("Этот букет сейчас недоступен."); return; }
   addToCart(product.id);
   showToast(`«${product.name}» добавлен в корзину.`);
 }
@@ -750,6 +753,9 @@ function initCatalog() {
   const dialog = document.querySelector("[data-quick-view]");
   const dialogContent = document.querySelector("[data-quick-view-content]");
   const params = new URLSearchParams(window.location.search);
+  let extraFilters = { availability: "all", rating: 0 };
+  let visibleCount = 6;
+  let updateMore = () => {};
   const state = {
     search: params.get("search") || "",
     category: params.get("category") || "all",
@@ -774,10 +780,14 @@ function initCatalog() {
   };
 
   const render = (favorites = getFavorites(), withMotion = true) => {
-    const result = filterAndSortProducts(products, state);
-    renderProductGrid(grid, result, favorites);
+    const result = filterAndSortProducts(products, state).filter((product) =>
+      (extraFilters.availability === "all" || (extraFilters.availability === "available" ? product.available : !product.available))
+      && product.rating >= extraFilters.rating
+    );
+    renderProductGrid(grid, result.slice(0, visibleCount), favorites);
     if (withMotion) animateGrid(grid);
-    count.textContent = `${result.length} из ${products.length}`;
+    count.textContent = `Показано ${Math.min(visibleCount, result.length)} из ${result.length}`;
+    updateMore(result.length > visibleCount);
     empty.hidden = result.length > 0;
     grid.hidden = result.length === 0;
     syncUrl();
@@ -786,11 +796,13 @@ function initCatalog() {
   controls.addEventListener("input", (event) => {
     if (event.target.name !== "search") return;
     state.search = event.target.value;
+    visibleCount = 6;
     render(getFavorites(), false);
   });
   controls.addEventListener("change", (event) => {
     if (!event.target.name || event.target.name === "search") return;
     state[event.target.name] = event.target.value;
+    visibleCount = 6;
     render();
   });
   controls.addEventListener("reset", () => {
@@ -827,6 +839,14 @@ function initCatalog() {
   });
   document.querySelector("[data-dialog-close]")?.addEventListener("click", () => dialog.close());
   window.addEventListener("flora:favorites-change", (event) => render(event.detail, false));
+  updateMore = mountCatalogEnhancements(controls, grid, (filters) => {
+    extraFilters = filters;
+    visibleCount = 6;
+    render(getFavorites(), false);
+  }, () => {
+    visibleCount += 6;
+    render(getFavorites(), false);
+  });
   render();
 }
 
@@ -879,6 +899,7 @@ function initProduct() {
   if (breadcrumb) breadcrumb.textContent = product.name;
   document.title = `${product.name} — Флора`;
   renderDetail();
+  mountGiftExtras(detail);
   animateProductDetail(detail);
   const relatedItems = products
     .filter((item) => item.id !== product.id && (item.category === product.category || item.occasions.some((occasion) => product.occasions.includes(occasion))))
@@ -1025,6 +1046,7 @@ function initOrder() {
     }
   };
   renderSummary();
+  mountFulfillment(form);
   initCustomCatalogSelects(form);
   initOrderDatePicker(form);
   summaryContainer?.addEventListener("click", (event) => {
@@ -1045,23 +1067,12 @@ function initOrder() {
     message.textContent = "";
 
     try {
-      const response = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...data,
-          consent: data.consent === "on",
-          items: cart
-        })
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Не удалось оформить заказ.");
-
-      successText.textContent = `Заказ №${result.orderId} для ${data.recipient} принят. Мы свяжемся с вами для подтверждения.`;
-      form.hidden = true;
-      success.hidden = false;
-      success.focus();
+      if (!cart.length) throw new Error("Добавьте букет в корзину.");
+      const order = { id: `FL-${Date.now().toString().slice(-6)}`, data, items: cart, total: totals(cart).total, status: 0, review: null };
+      localStorage.setItem("flora-last-order-v1", JSON.stringify(order));
       setCart([]);
+      setPromo("");
+      location.href = "/order/success";
     } catch (error) {
       message.textContent = `${error.message} Проверьте данные и повторите попытку.`;
       message.classList.add("is-error");
@@ -1180,6 +1191,7 @@ if (page === "favorites") initFavorites();
 if (page === "product") initProduct();
 if (page === "cart") initCart();
 if (page === "order") initOrder();
+if (page === "order-success") mountOrderSuccess();
 if (page === "contacts") initContacts();
 if (page === "about") initFloristry();
 initMotion();

@@ -226,6 +226,7 @@ export function createProductCard(product, favorites = []) {
   titleLink.href = `product.html?id=${product.id}`;
   title.append(titleLink);
   const meta = element("p", "product-card__meta", `${product.categoryLabel} · ${product.composition}`);
+  const rating = element("p", "product-card__meta", `Рейтинг ${product.rating.toFixed(1)} / 5 · ${product.available ? "В наличии" : "Нет в наличии"}`);
   const footer = element("div", "product-card__footer");
   footer.append(element("p", "product-card__price", formatPrice(product.price)));
   const actions = element("div", "product-card__actions");
@@ -239,10 +240,11 @@ export function createProductCard(product, favorites = []) {
   add.dataset.id = product.id;
   add.setAttribute("aria-label", `Добавить «${product.name}» в корзину`);
   add.title = "В корзину";
+  add.disabled = !product.available;
   add.append(cartIcon());
   actions.append(quick, add);
   footer.append(actions);
-  body.append(title, meta, footer);
+  body.append(title, meta, rating, footer);
   article.append(media, body);
   return article;
 }
@@ -415,13 +417,17 @@ export function renderCart(container, cart) {
     const article = element("article", "cart-item");
     article.dataset.productId = product.id;
     const visual = element("div", "cart-item__visual");
-    visual.append(productImage(product));
+    if (product.id >= 100) visual.append(element("span", "cart-item__extra-label", product.categoryLabel));
+    else visual.append(productImage(product));
     const body = element("div", "cart-item__body");
     const copy = element("div", "cart-item__copy");
     const title = element("h3");
-    const link = element("a", "", product.name);
-    link.href = `product.html?id=${product.id}`;
-    title.append(link);
+    if (product.id >= 100) title.textContent = product.name;
+    else {
+      const link = element("a", "", product.name);
+      link.href = `product.html?id=${product.id}`;
+      title.append(link);
+    }
     const category = element("p", "cart-item__category", product.categoryLabel);
     const composition = element("p", "cart-item__composition", `Состав: ${product.composition}`);
     copy.append(category, title, composition);

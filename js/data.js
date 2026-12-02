@@ -195,6 +195,10 @@ export const products = [
   }
 ];
 
+const ratings = [4.9, 4.8, 5, 4.7, 4.8, 4.9, 4.6, 4.7, 4.9, 4.8, 5, 4.7];
+products.forEach((product, index) => { product.rating = ratings[index]; });
+products[3].available = false;
+
 export const occasionLabels = {
   birthday: "День рождения",
   date: "Свидание",
@@ -229,5 +233,12 @@ export function createShortDescription(product, maxLength = 90) {
 }
 
 export function getProduct(id) {
-  return products.find((product) => product.id === Number(id));
+  return [...products, ...giftExtras].find((product) => product.id === Number(id));
 }
+
+export const giftExtras = [
+  { id: 101, name: "Открытка", price: 190, categoryLabel: "Дополнение", composition: "Открытка для ваших слов", image: "images/bouquet-garden-rose.jpg", alt: "Открытка" },
+  { id: 102, name: "Стеклянная ваза", price: 890, categoryLabel: "Дополнение", composition: "Прозрачная ваза", image: "images/bouquet-white-tulip.jpg", alt: "Ваза" },
+  { id: 103, name: "Коробка конфет", price: 650, categoryLabel: "Дополнение", composition: "Сладкий подарок", image: "images/bouquet-pink-peony.jpg", alt: "Конфеты" },
+  { id: 104, name: "Подарочная упаковка", price: 320, categoryLabel: "Дополнение", composition: "Праздничная упаковка", image: "images/bouquet-garden-rose.jpg", alt: "Упаковка" }
+];

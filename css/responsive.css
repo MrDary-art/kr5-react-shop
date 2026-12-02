@@ -2557,3 +2557,26 @@ body[data-page="about"] .breadcrumbs ol {
   .floristry-stage,
   body[data-page="about"] .breadcrumbs ol { background: var(--paper-bright); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
+.react-catalog-filters { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0 2rem; }
+.react-catalog-filters label { display: grid; gap: .35rem; min-width: 13rem; font-weight: 700; }
+.react-catalog-filters select { min-height: 3rem; padding: .65rem .9rem; border: 1px solid rgba(78,10,11,.2); border-radius: .75rem; background: #fffdf9; color: #4e0a0b; font: inherit; }
+.react-show-more { display: flex; justify-content: center; padding: 2rem 0; }
+.react-gifts { padding: clamp(2rem, 5vw, 5rem) var(--gutter); }
+.react-gifts__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; }
+.react-gifts__grid article { padding: 1rem; background: var(--blush); border-radius: 1rem; }
+.react-fulfillment { border: 0; padding: 0; margin: 0 0 1.5rem; }
+.react-fulfillment legend { font-weight: 700; margin-bottom: .5rem; }
+.react-fulfillment label { margin-right: 1.5rem; }
+.react-success { max-width: 70rem; margin: 0 auto; padding: 8rem var(--gutter) 5rem; }
+.react-success h2 { margin-top: 2rem; }
+.react-success form, .react-success form label { display: grid; gap: .75rem; }
+.react-progress { height: .6rem; background: #eadbdc; overflow: hidden; border-radius: 1rem; }
+.react-progress span { display: block; height: 100%; background: #9dad71; transform-origin: left; transition: transform 220ms ease-out; }
+.react-statuses { display: flex; flex-wrap: wrap; gap: 1rem 2rem; padding-left: 1.5rem; }
+.react-statuses [aria-current] { color: #4e0a0b; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .react-progress span { transition: none; } }
+.react-stars { display: flex; gap: .25rem; border: 0; padding: 0; }
+.react-stars label { display: inline-flex !important; color: var(--garnet); font-size: 2rem; cursor: pointer; }
+.react-stars input { position: absolute; opacity: 0; }
+.react-stars label:has(input:focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }
+.field-group[hidden] { display: none !important; }

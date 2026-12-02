@@ -19,6 +19,7 @@ function errorElement(form, name) {
 }
 
 function validateField(form, field) {
+  if (form.elements.fulfillment?.value === "pickup" && (field.name === "address" || field.name === "date")) return "";
   const rule = rules[field.name];
   if (!rule) return "";
   const message = rule(field.value, field);
