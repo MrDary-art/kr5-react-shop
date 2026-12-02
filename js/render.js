@@ -417,8 +417,7 @@ export function renderCart(container, cart) {
     const article = element("article", "cart-item");
     article.dataset.productId = product.id;
     const visual = element("div", "cart-item__visual");
-    if (product.id >= 100) visual.append(element("span", "cart-item__extra-label", product.categoryLabel));
-    else visual.append(productImage(product));
+    visual.append(productImage(product));
     const body = element("div", "cart-item__body");
     const copy = element("div", "cart-item__copy");
     const title = element("h3");
@@ -429,16 +428,16 @@ export function renderCart(container, cart) {
       title.append(link);
     }
     const category = element("p", "cart-item__category", product.categoryLabel);
-    const composition = element("p", "cart-item__composition", `Состав: ${product.composition}`);
+    const composition = element("p", "cart-item__composition", product.id >= 100 ? product.composition : `Состав: ${product.composition}`);
     copy.append(category, title, composition);
     const price = element("p", "cart-item__price", formatPrice(product.price * item.quantity));
-    const unitPrice = element("span", "cart-item__unit-price", `${formatPrice(product.price)} за букет`);
+    const unitPrice = element("span", "cart-item__unit-price", `${formatPrice(product.price)} за ${product.id >= 100 ? "шт." : "букет"}`);
     const priceGroup = element("div", "cart-item__price-group");
     priceGroup.append(price, unitPrice);
     const actions = element("div", "cart-item__actions");
     const quantityLabel = element("span", "cart-item__quantity-label", "Количество");
     const quantity = element("div", "quantity-control");
-    quantity.setAttribute("aria-label", `Количество букета «${product.name}»`);
+    quantity.setAttribute("aria-label", `Количество: ${product.name}`);
     const minus = element("button", "", "−");
     minus.type = "button";
     minus.dataset.action = "decrease";

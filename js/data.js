@@ -237,8 +237,8 @@ export function getProduct(id) {
 }
 
 export const giftExtras = [
-  { id: 101, name: "Открытка", price: 190, categoryLabel: "Дополнение", composition: "Открытка для ваших слов", image: "images/bouquet-garden-rose.jpg", alt: "Открытка" },
-  { id: 102, name: "Стеклянная ваза", price: 890, categoryLabel: "Дополнение", composition: "Прозрачная ваза", image: "images/bouquet-white-tulip.jpg", alt: "Ваза" },
-  { id: 103, name: "Коробка конфет", price: 650, categoryLabel: "Дополнение", composition: "Сладкий подарок", image: "images/bouquet-pink-peony.jpg", alt: "Конфеты" },
-  { id: 104, name: "Подарочная упаковка", price: 320, categoryLabel: "Дополнение", composition: "Праздничная упаковка", image: "images/bouquet-garden-rose.jpg", alt: "Упаковка" }
+  { id: 101, name: "Открытка", price: 190, categoryLabel: "Дополнение", composition: "Открытка для ваших слов", image: "images/extra-card.png", alt: "Открытка с розовым конвертом и лентой" },
+  { id: 102, name: "Стеклянная ваза", price: 890, categoryLabel: "Дополнение", composition: "Прозрачная ваза", image: "images/extra-vase.png", alt: "Прозрачная стеклянная ваза" },
+  { id: 103, name: "Коробка конфет", price: 650, categoryLabel: "Дополнение", composition: "Сладкий подарок", image: "images/extra-sweets.png", alt: "Подарочная коробка конфет с лентой" },
+  { id: 104, name: "Подарочная упаковка", price: 320, categoryLabel: "Дополнение", composition: "Праздничная упаковка", image: "images/extra-wrap.png", alt: "Бумага и лента для подарочной упаковки" }
 ];
